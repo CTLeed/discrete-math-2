@@ -31,6 +31,16 @@
     })
   })
 
+  $effect(() => {
+    if (!topicData || !mode) return
+    const s = loadSession()
+    if (s && s.topic === topicSlug && s.mode === mode) {
+      savedStrokes = s.scratchPadStrokes || []
+      if (s.mode === 'flashcards') fcIndex = s.problemIndex || 0
+      if (s.mode === 'practice')   practiceIndex = s.problemIndex || 0
+    }
+  })
+
   const MODES = [
     { id: 'flashcards', label: '🃏 Flashcards' },
     { id: 'practice',   label: '✏️ Practice Problems' },
@@ -44,8 +54,16 @@
   }
 
   function goHome() {
+    const strokes = scratchPadRef ? scratchPadRef.getStrokes() : savedStrokes
     if (mode && topicSlug) {
-      saveSession({ topic: topicSlug, mode, problemIndex: 0, stepIndex: 0, scratchPadStrokes: [] })
+      saveSession({
+        topic: topicSlug, mode,
+        problemIndex: mode === 'flashcards' ? fcIndex
+                    : mode === 'practice'   ? practiceIndex
+                    : mode === 'quiz'       ? quizIndex : 0,
+        stepIndex: 0,
+        scratchPadStrokes: strokes
+      })
     }
     window.location.hash = '#/'
   }
