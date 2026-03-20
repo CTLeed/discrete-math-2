@@ -4,7 +4,8 @@
   import BottomNav from '../components/BottomNav.svelte'
   import SideNav from '../components/SideNav.svelte'
   import FlashCard from '../components/FlashCard.svelte'
-  import { recordFlashcard } from '../stores/progress.js'
+  import PracticeCard from '../components/PracticeCard.svelte'
+  import { recordFlashcard, recordPractice } from '../stores/progress.js'
 
   let { params = '' } = $props()
 
@@ -51,6 +52,16 @@
   }
   function onGotIt(idx)    { recordFlashcard(topicSlug, idx, true);  fcNext() }
   function onMissedIt(idx) { recordFlashcard(topicSlug, idx, false); fcNext() }
+
+  let practiceIndex = $state(0)
+  let practiceDone = $state(false)
+
+  function practiceNext() {
+    recordPractice(topicSlug)
+    if (!topicData) return
+    if (practiceIndex < topicData.practice.length - 1) practiceIndex++
+    else practiceDone = true
+  }
 </script>
 
 <SideNav />
@@ -79,7 +90,16 @@
       <FlashCard card={topicData.flashcards[fcIndex]} cardIndex={fcIndex} {onGotIt} {onMissedIt} />
     {/if}
   {:else if topicData && mode === 'practice'}
-    <p>Practice — Task 19</p>
+    {#if practiceDone}
+      <div class="done-screen">
+        <p>All problems done! 🎉</p>
+        <button class="btn-primary" onclick={() => { practiceIndex = 0; practiceDone = false }}>Restart</button>
+        <button class="btn-secondary" onclick={goHome}>Back to Home</button>
+      </div>
+    {:else}
+      <p class="card-counter">{practiceIndex + 1} / {topicData.practice.length}</p>
+      <PracticeCard problem={topicData.practice[practiceIndex]} onNext={practiceNext} />
+    {/if}
   {:else if topicData && mode === 'quiz'}
     <p>Quiz — Tasks 21–22</p>
   {:else if topicData && mode === 'review'}
