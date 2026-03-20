@@ -8,9 +8,14 @@
   import QuizCard from '../components/QuizCard.svelte'
   import QuizResults from '../components/QuizResults.svelte'
   import ConceptCard from '../components/ConceptCard.svelte'
+  import ScratchPad from '../components/ScratchPad.svelte'
   import { recordFlashcard, recordPractice, recordQuiz } from '../stores/progress.js'
 
   let { params = '' } = $props()
+
+  let showScratchPad = $state(false)
+  let scratchPadRef = $state(null)
+  let savedStrokes = $state([])
 
   const parts = params.replace('study/', '').split('/')
   let topicSlug = $state(parts[0] || '')
@@ -102,51 +107,61 @@
     <button class="back-btn" onclick={goHome}>← Back</button>
     {#if topicData}<h2>{topicData.title}</h2>{/if}
   </div>
-
-  {#if !mode}
-    <div class="mode-list">
-      <p class="subtitle">Choose a study mode:</p>
-      {#each MODES as m}
-        <button class="mode-btn btn-secondary" onclick={() => selectMode(m.id)}>{m.label}</button>
-      {/each}
+  <div class="study-body">
+    <div class="study-content">
+      {#if !mode}
+        <div class="mode-list">
+          <p class="subtitle">Choose a study mode:</p>
+          {#each MODES as m}
+            <button class="mode-btn btn-secondary" onclick={() => selectMode(m.id)}>{m.label}</button>
+          {/each}
+        </div>
+      {:else if topicData && mode === 'flashcards'}
+        {#if fcDone}
+          <div class="done-screen">
+            <p>All cards done! 🎉</p>
+            <button class="btn-primary" onclick={() => { fcIndex = 0; fcDone = false }}>Restart</button>
+            <button class="btn-secondary" onclick={goHome}>Back to Home</button>
+          </div>
+        {:else}
+          <p class="card-counter">{fcIndex + 1} / {topicData.flashcards.length}</p>
+          <FlashCard card={topicData.flashcards[fcIndex]} cardIndex={fcIndex} {onGotIt} {onMissedIt} />
+        {/if}
+      {:else if topicData && mode === 'practice'}
+        {#if practiceDone}
+          <div class="done-screen">
+            <p>All problems done! 🎉</p>
+            <button class="btn-primary" onclick={() => { practiceIndex = 0; practiceDone = false }}>Restart</button>
+            <button class="btn-secondary" onclick={goHome}>Back to Home</button>
+          </div>
+        {:else}
+          <p class="card-counter">{practiceIndex + 1} / {topicData.practice.length}</p>
+          <PracticeCard problem={topicData.practice[practiceIndex]} onNext={practiceNext} />
+        {/if}
+      {:else if topicData && mode === 'quiz'}
+        {#if quizDone}
+          <QuizResults questions={quizQuestions} answers={quizAnswers}
+            onRestart={() => initQuiz()} onHome={goHome} />
+        {:else if quizQuestions.length > 0}
+          <QuizCard question={quizQuestions[quizIndex]} qIndex={quizIndex}
+            total={quizQuestions.length} onAnswer={onQuizAnswer} />
+        {/if}
+      {:else if topicData && mode === 'review'}
+        <div class="review-list">
+          {#each topicData.concepts as concept}
+            <ConceptCard {concept} />
+            <hr class="divider" />
+          {/each}
+        </div>
+      {/if}
     </div>
-  {:else if topicData && mode === 'flashcards'}
-    {#if fcDone}
-      <div class="done-screen">
-        <p>All cards done! 🎉</p>
-        <button class="btn-primary" onclick={() => { fcIndex = 0; fcDone = false }}>Restart</button>
-        <button class="btn-secondary" onclick={goHome}>Back to Home</button>
-      </div>
-    {:else}
-      <p class="card-counter">{fcIndex + 1} / {topicData.flashcards.length}</p>
-      <FlashCard card={topicData.flashcards[fcIndex]} cardIndex={fcIndex} {onGotIt} {onMissedIt} />
+    {#if showScratchPad}
+      <ScratchPad bind:this={scratchPadRef} initialStrokes={savedStrokes}
+        onClose={() => { if (scratchPadRef) savedStrokes = scratchPadRef.getStrokes(); showScratchPad = false }} />
     {/if}
-  {:else if topicData && mode === 'practice'}
-    {#if practiceDone}
-      <div class="done-screen">
-        <p>All problems done! 🎉</p>
-        <button class="btn-primary" onclick={() => { practiceIndex = 0; practiceDone = false }}>Restart</button>
-        <button class="btn-secondary" onclick={goHome}>Back to Home</button>
-      </div>
-    {:else}
-      <p class="card-counter">{practiceIndex + 1} / {topicData.practice.length}</p>
-      <PracticeCard problem={topicData.practice[practiceIndex]} onNext={practiceNext} />
-    {/if}
-  {:else if topicData && mode === 'quiz'}
-    {#if quizDone}
-      <QuizResults questions={quizQuestions} answers={quizAnswers}
-        onRestart={() => initQuiz()} onHome={goHome} />
-    {:else if quizQuestions.length > 0}
-      <QuizCard question={quizQuestions[quizIndex]} qIndex={quizIndex}
-        total={quizQuestions.length} onAnswer={onQuizAnswer} />
-    {/if}
-  {:else if topicData && mode === 'review'}
-    <div class="review-list">
-      {#each topicData.concepts as concept}
-        <ConceptCard {concept} />
-        <hr class="divider" />
-      {/each}
-    </div>
+  </div>
+  {#if mode}
+    <button class="scratch-btn" onclick={() => showScratchPad = !showScratchPad}>✏️</button>
   {/if}
 </main>
 <BottomNav />
@@ -156,6 +171,11 @@
   @media (min-width: 1024px) { .study { margin-left: 200px; padding-bottom: 1.5rem; } }
   .study-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
   .back-btn { background: none; color: var(--accent); padding: 0.25rem 0.5rem; min-height: var(--min-tap); width: auto; }
+  .study-body { display: flex; flex-direction: column; gap: 1rem; }
+  @media (min-width: 1024px) {
+    .study-body { flex-direction: row; align-items: flex-start; }
+    .study-content { flex: 4; }
+  }
   .subtitle { color: var(--text); margin-bottom: 0.75rem; }
   .mode-list { display: flex; flex-direction: column; gap: 0.75rem; }
   .mode-btn { text-align: left; padding-left: 1.25rem; font-size: 1.05rem; }
@@ -163,4 +183,12 @@
   .card-counter { color: var(--accent); font-size: 0.85rem; margin-bottom: 0.5rem; }
   .review-list { display:flex; flex-direction:column; gap:1.5rem; }
   .divider { border:none; border-top:1px solid var(--surface); }
+  .scratch-btn {
+    position: fixed; bottom: 5rem; right: 1rem; z-index: 150;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--accent); color: var(--bg); font-size: 1.4rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  @media (min-width: 1024px) { .scratch-btn { display: none; } }
 </style>
