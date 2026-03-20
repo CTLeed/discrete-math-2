@@ -1,0 +1,35 @@
+{
+  "slug": "counting-advanced-counting",
+  "title": "Counting and Advanced Counting",
+  "flashcards": [
+    { "front": "How many ways can you choose $r$ items from $n$ without regard to order?", "back": "$\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$" }
+  ],
+  "concepts": [
+    {
+      "title": "The Multiplication Rule",
+      "body": "If a task can be done in n1 ways followed by n2 ways, then there are n1·n2 ways total.",
+      "examples": [
+        { "description": "PIN with 4 digits (0–9)", "expression": "10^4 = 10000", "explanation": "Each digit has 10 choices independently." }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "question": "How many ways can 5 students be arranged in a row?",
+      "difficulty": "easy",
+      "answer": "120",
+      "steps": [
+        { "instruction": "Count permutations of 5 distinct objects.", "expression": "5! = 5 \\cdot 4 \\cdot 3 \\cdot 2 \\cdot 1" },
+        { "instruction": "Compute.", "expression": "5! = 120" }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How many subsets does a set with 4 elements have?",
+      "choices": ["4", "8", "16", "24"],
+      "correct": 2,
+      "explanation": "A set with n elements has 2^n subsets. 2^4 = 16."
+    }
+  ]
+}

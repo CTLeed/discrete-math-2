@@ -1,0 +1,41 @@
+{
+  "slug": "modeling-computation",
+  "title": "Modeling Computation",
+  "flashcards": [
+    { "front": "What is a finite-state automaton (FSA)?", "back": "A model of computation with a finite set of states, an input alphabet, a transition function, a start state, and a set of accept states." }
+  ],
+  "concepts": [
+    {
+      "title": "Deterministic Finite Automata",
+      "body": "A DFA accepts a string if, starting from the initial state and following transitions, it ends in an accept state.",
+      "examples": [
+        { "description": "DFA accepting strings ending in 1", "expression": "\\delta(q_0, 0) = q_0,\\; \\delta(q_0, 1) = q_1", "explanation": "State q1 is the accept state; it is reached whenever the last symbol read is 1." }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "question": "Which strings are accepted by a DFA that accepts all binary strings containing '01' as a substring?",
+      "difficulty": "medium",
+      "answer": "All binary strings containing 01",
+      "steps": [
+        { "instruction": "Start in state q0 (no progress).", "expression": "q_0" },
+        { "instruction": "On reading 0, move to q1 (saw 0).", "expression": "\\delta(q_0, 0) = q_1" },
+        { "instruction": "On reading 1 from q1, move to q2 (accept state — saw 01).", "expression": "\\delta(q_1, 1) = q_2" }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does it mean for a language to be regular?",
+      "choices": [
+        "It can be described by a context-free grammar",
+        "It can be recognized by a finite automaton",
+        "It requires a Turing machine to recognize",
+        "It contains only strings of even length"
+      ],
+      "correct": 1,
+      "explanation": "A language is regular if and only if it can be recognized by a deterministic (or nondeterministic) finite automaton."
+    }
+  ]
+}

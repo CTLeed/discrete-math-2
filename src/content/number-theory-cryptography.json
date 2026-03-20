@@ -1,0 +1,37 @@
+{
+  "slug": "number-theory-cryptography",
+  "title": "Number Theory and Cryptography",
+  "flashcards": [
+    { "front": "What does $a \\equiv b \\pmod{m}$ mean?", "back": "$m$ divides $a - b$, written $m \\mid (a-b)$." }
+  ],
+  "concepts": [
+    {
+      "title": "Modular Arithmetic",
+      "body": "Two integers are congruent modulo m if they have the same remainder when divided by m.",
+      "examples": [
+        { "description": "17 mod 5", "expression": "17 \\equiv 2 \\pmod{5}", "explanation": "17 = 3·5 + 2, so the remainder is 2." }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "question": "Find $\\gcd(48, 18)$ using the Euclidean algorithm.",
+      "difficulty": "easy",
+      "answer": "6",
+      "steps": [
+        { "instruction": "Apply the division algorithm.", "expression": "48 = 2 \\cdot 18 + 12" },
+        { "instruction": "Continue with 18 and 12.", "expression": "18 = 1 \\cdot 12 + 6" },
+        { "instruction": "Continue with 12 and 6.", "expression": "12 = 2 \\cdot 6 + 0" },
+        { "instruction": "Remainder is 0, so GCD is the last nonzero remainder.", "expression": "\\gcd(48,18) = 6" }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is $7^{-1} \\pmod{11}$?",
+      "choices": ["2", "3", "8", "5"],
+      "correct": 2,
+      "explanation": "7 · 8 = 56 ≡ 1 (mod 11), so the modular inverse of 7 mod 11 is 8."
+    }
+  ]
+}

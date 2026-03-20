@@ -1,0 +1,41 @@
+{
+  "slug": "induction-recursion",
+  "title": "Induction and Recursion",
+  "flashcards": [
+    { "front": "What are the two steps of mathematical induction?", "back": "Base case: prove P(1). Inductive step: prove P(k) → P(k+1)." }
+  ],
+  "concepts": [
+    {
+      "title": "Principle of Mathematical Induction",
+      "body": "To prove P(n) for all positive integers n: show P(1) holds, then show P(k) implies P(k+1).",
+      "examples": [
+        { "description": "Sum of first n integers", "expression": "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}", "explanation": "Proved by induction: base case n=1 gives 1=1, and the inductive step shows adding n+1 preserves the formula." }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "question": "Prove by induction that $\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}$.",
+      "difficulty": "medium",
+      "answer": "\\frac{n(n+1)}{2}",
+      "steps": [
+        { "instruction": "Base case: n = 1.", "expression": "\\sum_{i=1}^{1} i = 1 = \\frac{1 \\cdot 2}{2}" },
+        { "instruction": "Inductive hypothesis: assume true for n = k.", "expression": "\\sum_{i=1}^{k} i = \\frac{k(k+1)}{2}" },
+        { "instruction": "Inductive step: add (k+1) to both sides.", "expression": "\\sum_{i=1}^{k+1} i = \\frac{k(k+1)}{2} + (k+1) = \\frac{(k+1)(k+2)}{2}" }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In a proof by induction, what is the inductive hypothesis?",
+      "choices": [
+        "The base case assumption",
+        "The assumption that P(k) is true, used to prove P(k+1)",
+        "The conclusion of the proof",
+        "A counterexample to disprove P(n)"
+      ],
+      "correct": 1,
+      "explanation": "The inductive hypothesis assumes P(k) holds for some arbitrary k ≥ base case, then uses it to derive P(k+1)."
+    }
+  ]
+}

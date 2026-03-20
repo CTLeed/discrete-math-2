@@ -1,0 +1,36 @@
+{
+  "slug": "discrete-probability",
+  "title": "Discrete Probability",
+  "flashcards": [
+    { "front": "What is the probability of an event $E$ in a uniform sample space $S$?", "back": "$P(E) = \\frac{|E|}{|S|}$" }
+  ],
+  "concepts": [
+    {
+      "title": "Basic Probability",
+      "body": "If all outcomes are equally likely, probability is favorable outcomes divided by total outcomes.",
+      "examples": [
+        { "description": "Rolling a 6 on a fair die", "expression": "P(6) = \\frac{1}{6}", "explanation": "1 favorable outcome out of 6 equally likely outcomes." }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "question": "A fair coin is flipped 3 times. What is the probability of exactly 2 heads?",
+      "difficulty": "medium",
+      "answer": "\\frac{3}{8}",
+      "steps": [
+        { "instruction": "Count total outcomes.", "expression": "2^3 = 8" },
+        { "instruction": "Count favorable outcomes (HHT, HTH, THH).", "expression": "\\binom{3}{2} = 3" },
+        { "instruction": "Compute probability.", "expression": "P = \\frac{3}{8}" }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Two events A and B are independent. P(A) = 0.4 and P(B) = 0.5. What is P(A ∩ B)?",
+      "choices": ["0.9", "0.1", "0.2", "0.45"],
+      "correct": 2,
+      "explanation": "For independent events, P(A ∩ B) = P(A) · P(B) = 0.4 · 0.5 = 0.2."
+    }
+  ]
+}

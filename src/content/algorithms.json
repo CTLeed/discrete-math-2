@@ -1,0 +1,35 @@
+{
+  "slug": "algorithms",
+  "title": "Algorithms",
+  "flashcards": [
+    { "front": "What is an algorithm?", "back": "A finite sequence of well-defined instructions for solving a problem." }
+  ],
+  "concepts": [
+    {
+      "title": "Algorithm Complexity",
+      "body": "We measure efficiency using Big-O notation.",
+      "examples": [
+        { "description": "Linear search on n items", "expression": "O(n)", "explanation": "Each element is checked at most once." }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "question": "What is the time complexity of binary search?",
+      "difficulty": "easy",
+      "answer": "O(\\log n)",
+      "steps": [
+        { "instruction": "Each step halves the search space.", "expression": "T(n) = T(n/2) + O(1)" },
+        { "instruction": "Solve the recurrence.", "expression": "T(n) = O(\\log n)" }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which sorting algorithm has worst-case O(n log n) time complexity?",
+      "choices": ["Bubble sort", "Merge sort", "Insertion sort", "Selection sort"],
+      "correct": 1,
+      "explanation": "Merge sort always divides and merges in O(n log n) regardless of input order."
+    }
+  ]
+}
