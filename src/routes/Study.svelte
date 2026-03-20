@@ -3,6 +3,8 @@
   import { progress } from '../stores/progress.js'
   import BottomNav from '../components/BottomNav.svelte'
   import SideNav from '../components/SideNav.svelte'
+  import FlashCard from '../components/FlashCard.svelte'
+  import { recordFlashcard } from '../stores/progress.js'
 
   let { params = '' } = $props()
 
@@ -38,6 +40,17 @@
     }
     window.location.hash = '#/'
   }
+
+  let fcIndex = $state(0)
+  let fcDone = $state(false)
+
+  function fcNext() {
+    if (!topicData) return
+    if (fcIndex < topicData.flashcards.length - 1) fcIndex++
+    else fcDone = true
+  }
+  function onGotIt(idx)    { recordFlashcard(topicSlug, idx, true);  fcNext() }
+  function onMissedIt(idx) { recordFlashcard(topicSlug, idx, false); fcNext() }
 </script>
 
 <SideNav />
@@ -55,7 +68,16 @@
       {/each}
     </div>
   {:else if topicData && mode === 'flashcards'}
-    <p>Flashcards — Task 17</p>
+    {#if fcDone}
+      <div class="done-screen">
+        <p>All cards done! 🎉</p>
+        <button class="btn-primary" onclick={() => { fcIndex = 0; fcDone = false }}>Restart</button>
+        <button class="btn-secondary" onclick={goHome}>Back to Home</button>
+      </div>
+    {:else}
+      <p class="card-counter">{fcIndex + 1} / {topicData.flashcards.length}</p>
+      <FlashCard card={topicData.flashcards[fcIndex]} cardIndex={fcIndex} {onGotIt} {onMissedIt} />
+    {/if}
   {:else if topicData && mode === 'practice'}
     <p>Practice — Task 19</p>
   {:else if topicData && mode === 'quiz'}
@@ -74,4 +96,6 @@
   .subtitle { color: var(--text); margin-bottom: 0.75rem; }
   .mode-list { display: flex; flex-direction: column; gap: 0.75rem; }
   .mode-btn { text-align: left; padding-left: 1.25rem; font-size: 1.05rem; }
+  .done-screen { display: flex; flex-direction: column; gap: 0.75rem; text-align: center; padding-top: 2rem; }
+  .card-counter { color: var(--accent); font-size: 0.85rem; margin-bottom: 0.5rem; }
 </style>
