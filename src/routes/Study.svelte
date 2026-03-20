@@ -5,7 +5,9 @@
   import SideNav from '../components/SideNav.svelte'
   import FlashCard from '../components/FlashCard.svelte'
   import PracticeCard from '../components/PracticeCard.svelte'
-  import { recordFlashcard, recordPractice } from '../stores/progress.js'
+  import QuizCard from '../components/QuizCard.svelte'
+  import QuizResults from '../components/QuizResults.svelte'
+  import { recordFlashcard, recordPractice, recordQuiz } from '../stores/progress.js'
 
   let { params = '' } = $props()
 
@@ -62,6 +64,35 @@
     if (practiceIndex < topicData.practice.length - 1) practiceIndex++
     else practiceDone = true
   }
+
+  let quizQuestions = $state([])
+  let quizIndex = $state(0)
+  let quizAnswers = $state([])
+  let quizDone = $state(false)
+
+  function initQuiz() {
+    if (!topicData) return
+    const pool = [...topicData.quiz]
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]]
+    }
+    quizQuestions = pool.slice(0, Math.min(10, pool.length))
+    quizIndex = 0; quizAnswers = []; quizDone = false
+  }
+
+  $effect(() => { if (topicData && mode === 'quiz' && quizQuestions.length === 0) initQuiz() })
+
+  function onQuizAnswer(choiceIndex) {
+    quizAnswers = [...quizAnswers, choiceIndex]
+    if (quizIndex + 1 >= quizQuestions.length) {
+      const correct = quizAnswers.filter((a, i) => a === quizQuestions[i].correct).length
+      recordQuiz(topicSlug, correct / quizQuestions.length)
+      quizDone = true
+    } else {
+      quizIndex++
+    }
+  }
 </script>
 
 <SideNav />
@@ -101,7 +132,13 @@
       <PracticeCard problem={topicData.practice[practiceIndex]} onNext={practiceNext} />
     {/if}
   {:else if topicData && mode === 'quiz'}
-    <p>Quiz — Tasks 21–22</p>
+    {#if quizDone}
+      <QuizResults questions={quizQuestions} answers={quizAnswers}
+        onRestart={() => initQuiz()} onHome={goHome} />
+    {:else if quizQuestions.length > 0}
+      <QuizCard question={quizQuestions[quizIndex]} qIndex={quizIndex}
+        total={quizQuestions.length} onAnswer={onQuizAnswer} />
+    {/if}
   {:else if topicData && mode === 'review'}
     <p>Review — Task 24</p>
   {/if}
