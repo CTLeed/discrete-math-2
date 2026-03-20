@@ -7,6 +7,7 @@
   import PracticeCard from '../components/PracticeCard.svelte'
   import QuizCard from '../components/QuizCard.svelte'
   import QuizResults from '../components/QuizResults.svelte'
+  import ConceptCard from '../components/ConceptCard.svelte'
   import { recordFlashcard, recordPractice, recordQuiz } from '../stores/progress.js'
 
   let { params = '' } = $props()
@@ -140,7 +141,12 @@
         total={quizQuestions.length} onAnswer={onQuizAnswer} />
     {/if}
   {:else if topicData && mode === 'review'}
-    <p>Review — Task 24</p>
+    <div class="review-list">
+      {#each topicData.concepts as concept}
+        <ConceptCard {concept} />
+        <hr class="divider" />
+      {/each}
+    </div>
   {/if}
 </main>
 <BottomNav />
@@ -155,4 +161,6 @@
   .mode-btn { text-align: left; padding-left: 1.25rem; font-size: 1.05rem; }
   .done-screen { display: flex; flex-direction: column; gap: 0.75rem; text-align: center; padding-top: 2rem; }
   .card-counter { color: var(--accent); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .review-list { display:flex; flex-direction:column; gap:1.5rem; }
+  .divider { border:none; border-top:1px solid var(--surface); }
 </style>
